@@ -8,6 +8,14 @@ version number is not a stability promise until 1.0; read the entry.
 
 ## [Unreleased]
 
+### Security
+
+- Update the development and example lockfiles for inherited CSS selector, glob,
+  path matcher and HTML parser advisories. Development-only overrides keep the
+  fixed versions together; they do not change this package's peers or an app's
+  dependency choices. Contributors should run `npm ci`. Apps must audit their own
+  lockfiles, including their installed `react-native-svg`.
+
 ## [0.1.0] - 2026-12-30
 
 First release. Tested in Node only (Expo 58 and Expo 57), and bundled for Android by Expo.

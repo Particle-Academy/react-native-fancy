@@ -28,6 +28,7 @@ to this file, so Claude Code reads these notes when it works in this repo.
 npm ci
 npm run lint          # tsc
 npm test              # builds first: the packaging test reads dist/
+npm run posttest      # dependency-tool contracts; npm test also runs this hook
 npm run sabotage      # about 2 minutes
 npm run theme         # after react-fancy's tokens change
 node scripts/bundle-check.mjs <empty folder> [--expo-57]
@@ -70,3 +71,25 @@ root of the copy, then run the same commands. CI does this in its `expo-57` job.
 - `react-dom` in `overrides` is there because react-fancy asks for it as a peer, and npm would
   otherwise pick a version that needs a newer React than Expo's. Keep it equal to `react`.
 - When you change dependencies, change `compat/expo-57/package.json` too. A test compares them.
+
+## Development dependency overrides
+
+The root, Expo 57 and private example manifests override inherited versions of
+`css-select`, `css-what`, `domutils`, `glob`, `minimatch` and `parse5` to address
+published advisories. The selector, parser and DOM helpers must be compatible as
+a group. Version-qualified overrides leave unaffected older glob and minimatch
+branches alone. The fixed selector stack is ESM, so Jest transforms those real
+modules through Expo's Babel pipeline. The SVG CSS adapter test checks this path;
+it does not replace the dependencies with mocks.
+
+`npm test` runs `scripts/check-dev-dependencies.mjs` afterward. It checks the
+selector used by `react-native-svg`, Expo fingerprint's matcher, Jest's glob API
+and a malformed-text regression in Jest's DOM environment. Keep the full native
+suite, type check and separate packed-app bundle checks green on both Expo
+versions when changing these overrides. If lifecycle hooks are disabled, build
+before testing and run the dependency check explicitly.
+
+These are repository development overrides, not runtime dependencies. npm does
+not apply a dependency package's overrides to a consuming app. This package uses
+only `Svg` and `Path` from `react-native-svg`; an app using its XML or CSS APIs
+must assess and audit those APIs and its own resolved dependencies separately.

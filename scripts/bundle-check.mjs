@@ -48,7 +48,7 @@ manifest.dependencies["@particle-academy/react-native-fancy"] = `file:./${packed
 writeFileSync(join(app, "package.json"), JSON.stringify(manifest, null, 2));
 
 run("npm install --no-audit --no-fund", app);
-run("npx expo export --platform android --source-maps --output-dir out", app);
+run("npx expo export --platform android --source-maps --max-workers 2 --output-dir out", app);
 
 const files = readdirSync(join(app, "out"), { recursive: true }).map(String);
 const mapFile = files.find((f) => f.endsWith(".map"));

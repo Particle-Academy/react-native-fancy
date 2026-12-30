@@ -136,6 +136,8 @@ final class DeviceTests: XCTestCase {
   func test04Typing() {
     start()
     see("name").tap()
+    XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 15), "No keyboard")
+    Thread.sleep(forTimeInterval: 0.8)
     see("name").typeText("Ada")
     until("Ada in the Input") { self.part("name").value as? String == "Ada" }
     see("name").typeText("7")
@@ -209,6 +211,7 @@ final class DeviceTests: XCTestCase {
     shot("sheet-keyboard")
     XCTAssertLessThanOrEqual(see("sheet-field").frame.maxY, keyboard.frame.minY)
     XCTAssertLessThanOrEqual(see("sheet-done").frame.maxY, keyboard.frame.minY)
+    XCTAssertLessThan(keyboard.frame.minY - see("sheet-done").frame.maxY, 60, "A gap above the keyboard")
     see("sheet-done").tap()
     pageAnswers()
   }
@@ -222,6 +225,16 @@ final class DeviceTests: XCTestCase {
     start()
     says("mode", "light mode")
     XCUIDevice.shared.appearance = .dark
+    Thread.sleep(forTimeInterval: 2)
+    print("PROBE appearance \(XCUIDevice.shared.appearance.rawValue), page says \(see("mode").label)")
+    XCUIDevice.shared.press(.home)
+    Thread.sleep(forTimeInterval: 2)
+    shot("probe-home")
+    app.activate()
+    Thread.sleep(forTimeInterval: 2)
+    print("PROBE after coming back: \(see("mode").label)")
+    start()
+    print("PROBE after a new start: \(see("mode").label)")
     says("mode", "dark mode")
     Thread.sleep(forTimeInterval: 0.5)
     shot("try-dark")

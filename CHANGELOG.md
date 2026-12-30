@@ -31,3 +31,13 @@ First release. Tested in Node only (Expo 58 and Expo 57), and bundled for Androi
 - `registerIcons`, `registerIconSet`, `registerIconAddendum`, `configureIcons` and `resolveIcon`.
   You register the Lucide icons you use; the package imports none.
 - An example app with every component in light and dark (in the repo, not in the npm package).
+
+### Fixed
+
+Before the release, found by running the example app on an Android emulator and an iPhone simulator:
+
+- `Sheet`: a swipe down could be ignored. The part of it before React Native recognised the swipe
+  was not counted, and on a busy phone that can be all of it.
+- `Sheet`: `insets.bottom` no longer leaves a gap between the sheet and the keyboard.
+- `Input` and `Textarea`: the part that takes a touch was 42 high at the sizes `xs`, `sm` and
+  `md`. It is 44 now, and the box around it 46.

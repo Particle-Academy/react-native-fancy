@@ -103,7 +103,8 @@ export function TextField({
             flexDirection: "row",
             alignItems: multiline ? "flex-start" : "center",
             gap: 8,
-            minHeight: size === "xl" ? 56 : size === "lg" ? 48 : TOUCH,
+            // The field inside the border takes the touch, so the border comes on top.
+            minHeight: size === "xl" ? 56 : size === "lg" ? 48 : TOUCH + 2,
             paddingHorizontal: PADDING[size],
             borderWidth: 1,
             borderRadius: RADIUS[size],

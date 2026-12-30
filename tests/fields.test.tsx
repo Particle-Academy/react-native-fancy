@@ -107,10 +107,11 @@ describe.each([
     expect(part("f").props.keyboardAppearance).toBe("dark");
   });
 
-  test("every size is at least 44 high and has no fixed height", async () => {
+  test("every size takes a touch at least 44 high, inside its border, and has no fixed height", async () => {
     for (const size of ["xs", "sm", "md", "lg", "xl"] as const) {
       const view = await renderIn("light", <Field testID="f" size={size} value="" onChange={noop} />);
-      expect(styleOf(part("f-control")).minHeight).toBeGreaterThanOrEqual(44);
+      const { minHeight, borderWidth } = styleOf(part("f-control"));
+      expect(minHeight - 2 * borderWidth).toBeGreaterThanOrEqual(44);
       expect(styleOf(part("f-control")).height).toBeUndefined();
       await view.unmount();
     }

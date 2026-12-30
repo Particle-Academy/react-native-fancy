@@ -140,10 +140,10 @@ function Showcase({ mode }: { mode: "light" | "dark" }) {
   );
 }
 
-/** For a phone without a notch cut-out of its own. An app takes these from `useSafeAreaInsets()`. */
+/** Fixed, to need no other package. An app takes these from `useSafeAreaInsets()`. */
 const INSETS = Platform.select({
   ios: { top: 62, bottom: 34 },
-  default: { top: StatusBar.currentHeight ?? 24, bottom: 48 },
+  default: { top: StatusBar.currentHeight || 52, bottom: 48 },
 });
 
 const ROWS: ListItem[] = Array.from({ length: 40 }, (_, i) => ({
@@ -180,7 +180,7 @@ function Try() {
         <Input testID="name" label="Name" required autoCorrect={false} value={name} onChange={setName}
           error={/[0-9]/.test(name) ? "A name has no digits" : undefined}
         />
-        <Textarea testID="note" label="Note" autoCorrect={false} maxRows={6} value={note} onChange={setNote} />
+        <Textarea testID="note" label="Note" autoCorrect={false} autoCapitalize="none" maxRows={6} value={note} onChange={setNote} />
         <Card testID="card">
           <Card.Header heading="A card" description="With a header, a body and a footer" />
           <Card.Body>Words in the body.</Card.Body>

@@ -140,7 +140,7 @@ jobs:
         run: |
           xcodebuild test-without-building -project device/ios/DeviceTests.xcodeproj -scheme DeviceTests -destination "id=$SIMULATOR" \
             -derivedDataPath "$RUNNER_TEMP/tests" -skip-testing:DeviceTests/DeviceTests/testReduceMotion > device-out/tests.txt 2>&1 && code=0 || code=$?
-          grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" device-out/tests.txt
+          grep -E "error:|Test Case.*(passed|failed)|Executed|TEST|PROBE" device-out/tests.txt
           exit $code
 
       - name: Work the Sheet with Reduce Motion on
@@ -152,7 +152,7 @@ jobs:
           xcrun simctl spawn "$SIMULATOR" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
           xcodebuild test-without-building -project device/ios/DeviceTests.xcodeproj -scheme DeviceTests -destination "id=$SIMULATOR" \
             -derivedDataPath "$RUNNER_TEMP/tests" -only-testing:DeviceTests/DeviceTests/testReduceMotion > device-out/tests-motion.txt 2>&1 && code=0 || code=$?
-          grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" device-out/tests-motion.txt
+          grep -E "error:|Test Case.*(passed|failed)|Executed|TEST|PROBE" device-out/tests-motion.txt
           exit $code
 
       - name: No crash report and no JavaScript error

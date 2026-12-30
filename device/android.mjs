@@ -333,6 +333,23 @@ const ways = {
   },
   "the back button": async () => back(),
 };
+await check("The Sheet follows a finger, and closes when it lets go far down", async () => {
+  await start();
+  await openSheet();
+  const title = await see("sheet-title");
+  const [x, y] = [Math.round(screenW / 3), Math.round((title.top + title.bottom) / 2)];
+  const under = [screenW / 2, title.top + 20 * dp];
+  const still = luminance(pixels().at(...under));
+  sh(`input motionevent DOWN ${x} ${y}`);
+  for (let i = 1; i <= 8; i++) sh(`input motionevent MOVE ${x} ${Math.round(y + i * 25 * dp)}`);
+  await sleep(300);
+  const moved = luminance(pixels().at(...under));
+  shot("sheet-dragged");
+  sh(`input motionevent UP ${x} ${Math.round(y + 200 * dp)}`);
+  must(still > 0.9 && moved < 0.6, `Where the sheet was the light went from ${still.toFixed(2)} to ${moved.toFixed(2)}`);
+  await pageAnswers();
+});
+
 for (const [way, act] of Object.entries(ways)) {
   await check(`The Sheet closes by ${way}, and the page answers after it`, async () => {
     await start();
@@ -374,6 +391,7 @@ await check("The Sheet's field stays above the keyboard", async () => {
   shot("sheet-keyboard");
   const done = byId(await dump(), "sheet-done");
   must(done && done.bottom <= top, `The footer is under the keyboard: ${done?.bottom} against ${top}`);
+  must(top - done.bottom < 30 * dp, `There is a gap of ${Math.round((top - done.bottom) / dp)} dp between the footer and the keyboard`);
   // First back: the keyboard. Second: the sheet.
   back();
   await keyboard(false);

@@ -44,7 +44,7 @@ const BREAKS = [
   ["Sheet: gone before it has slid out", C + "Sheet.tsx", "    slide.start(", "    if (!open) setDrawn(false);\n    slide.start(", "sheet"],
   ["Sheet: the back button does nothing", C + "Sheet.tsx", "onRequestClose={close}", "onRequestClose={() => {}}", "sheet"],
   ["Sheet: a swipe does nothing", C + "Sheet.tsx", "g.vy > SWIPE.speed)) close();", "g.vy > SWIPE.speed)) return;", "sheet"],
-  ["Sheet: any swipe closes", C + "Sheet.tsx", "g.dy > 0 && (g.dy > SWIPE.distance || g.vy > SWIPE.speed)", "true", "sheet"],
+  ["Sheet: any swipe closes", C + "Sheet.tsx", "dy > 0 && (dy > SWIPE.distance || g.vy > SWIPE.speed)", "true", "sheet"],
   ["Sheet: what is behind it can be read", C + "Sheet.tsx", "            accessibilityViewIsModal\n", "", "sheet"],
   ["Sheet: long content does not scroll", C + "Sheet.tsx", "{ children, scroll = true, style }", "{ children, scroll = false, style }", "sheet"],
   ["Sheet: under the keyboard", C + "Sheet.tsx", 'behavior="padding"', "enabled={false}", "sheet"],

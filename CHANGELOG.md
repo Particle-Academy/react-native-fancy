@@ -18,8 +18,9 @@ version number is not a stability promise until 1.0; read the entry.
 
 ## [0.1.0] - 2026-12-30
 
-First release. Tested in Node only (Expo 58 and Expo 57), and bundled for Android by Expo.
-**Not run on a phone, in an emulator or on iOS.**
+First release. Tested in Node and bundled for Android on Expo 58 and Expo 57, and worked by a
+script on an Android 16 emulator and an iPhone 17 simulator (iOS 26.5) on Expo 58.
+**Not run on a real phone, and not used with TalkBack or VoiceOver.**
 
 ### Added
 
@@ -31,3 +32,13 @@ First release. Tested in Node only (Expo 58 and Expo 57), and bundled for Androi
 - `registerIcons`, `registerIconSet`, `registerIconAddendum`, `configureIcons` and `resolveIcon`.
   You register the Lucide icons you use; the package imports none.
 - An example app with every component in light and dark (in the repo, not in the npm package).
+
+### Fixed
+
+Before the release, found by running the example app on an Android emulator and an iPhone simulator:
+
+- `Sheet`: a swipe down on the handle or the header did nothing on a phone. React Native's `Modal`
+  took the touch first.
+- `Sheet`: `insets.bottom` no longer leaves a gap between the sheet and the keyboard.
+- `Input` and `Textarea`: the part that takes a touch was 42 high at the sizes `xs`, `sm` and
+  `md`. It is 44 now, and the box around it 46.

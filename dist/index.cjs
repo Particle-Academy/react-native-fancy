@@ -487,7 +487,8 @@ function TextField({
             flexDirection: "row",
             alignItems: multiline ? "flex-start" : "center",
             gap: 8,
-            minHeight: size === "xl" ? 56 : size === "lg" ? 48 : TOUCH,
+            // The field inside the border takes the touch, so the border comes on top.
+            minHeight: size === "xl" ? 56 : size === "lg" ? 48 : TOUCH + 2,
             paddingHorizontal: PADDING2[size],
             borderWidth: 1,
             borderRadius: RADIUS[size],
@@ -806,6 +807,15 @@ function useReduceMotion() {
   }, []);
   return reduce;
 }
+function useKeyboard() {
+  const [up, setUp] = react.useState(false);
+  react.useEffect(() => {
+    const [show, hide] = reactNative.Platform.OS === "ios" ? ["keyboardWillShow", "keyboardWillHide"] : ["keyboardDidShow", "keyboardDidHide"];
+    const subscriptions = [reactNative.Keyboard.addListener(show, () => setUp(true)), reactNative.Keyboard.addListener(hide, () => setUp(false))];
+    return () => subscriptions.forEach((s) => s.remove());
+  }, []);
+  return up;
+}
 function SheetRoot({
   children,
   open,
@@ -821,6 +831,7 @@ function SheetRoot({
   const { colors, shape } = useTheme();
   const { height } = reactNative.useWindowDimensions();
   const reduceMotion = useReduceMotion();
+  const keyboard = useKeyboard();
   const titleId = react.useId();
   const [drawn, setDrawn] = react.useState(open);
   if (open && !drawn) setDrawn(true);
@@ -851,13 +862,27 @@ function SheetRoot({
       if (latest.current.reduceMotion) drag.setValue(0);
       else reactNative.Animated.timing(drag, { toValue: 0, duration: 150, useNativeDriver: true }).start();
     };
+    let asked = 0;
+    let before = 0;
     return reactNative.PanResponder.create({
-      // Only a clear downward move, so a press on the close button stays a press.
-      onMoveShouldSetPanResponder: (_, g) => g.dy > 6 && g.dy > Math.abs(g.dx),
-      onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
+      // At once, not when it moves: Modal takes a touch that nobody took, and then does not ask here.
+      onStartShouldSetPanResponder: () => {
+        asked = 0;
+        return true;
+      },
+      // From the close button only with a clear downward move, so a press on it stays a press.
+      onMoveShouldSetPanResponder: (_, g) => {
+        asked = g.dy;
+        return g.dy > 6 && g.dy > Math.abs(g.dx);
+      },
+      onPanResponderGrant: () => {
+        before = asked;
+      },
+      onPanResponderMove: (_, g) => drag.setValue(Math.max(0, before + g.dy)),
       onPanResponderRelease: (_, g) => {
         settle();
-        if (g.dy > 0 && (g.dy > SWIPE.distance || g.vy > SWIPE.speed)) close();
+        const dy = before + g.dy;
+        if (dy > 0 && (dy > SWIPE.distance || g.vy > SWIPE.speed)) close();
       },
       onPanResponderTerminate: settle
     }).panHandlers;
@@ -912,7 +937,7 @@ function SheetRoot({
                   {
                     minHeight: LEAST_HEIGHT[size],
                     maxHeight: size === "full" ? "100%" : "90%",
-                    paddingBottom: insets?.bottom ?? 0,
+                    paddingBottom: keyboard ? 0 : insets?.bottom ?? 0,
                     borderTopStartRadius: shape["radius-modal"],
                     borderTopEndRadius: shape["radius-modal"],
                     overflow: "hidden",

@@ -20,13 +20,18 @@ native code of its own.
 | Where | State |
 |---|---|
 | Unit tests in Node (Jest) | Run, on Expo 58 and on Expo 57 |
-| Expo's JavaScript bundle for Android, from the packed npm file | Built, on Expo 58 and on Expo 57. Not started |
-| An Android phone or emulator | **Not tested** |
-| iOS, simulator or iPhone | **Not tested** |
-| TalkBack, VoiceOver, large system text on a real screen | **Not tested** |
+| Expo's JavaScript bundle for Android, from the packed npm file | Built, on Expo 58 and on Expo 57 |
+| Android emulator: Android 16 (API 36), Pixel 6 screen | The example app, built for release from the packed npm file, Expo 58. Works |
+| iPhone simulator: iPhone 17, iOS 26.5 | The same app. Works |
+| A real Android phone or iPhone | **Not tested** |
+| TalkBack and VoiceOver | **Not tested.** Names, roles and states were read from the system's accessibility tree, not heard |
+| Tablets, landscape, right-to-left, Expo 57 on an emulator or simulator | **Not tested** |
 
-So the logic, the colours and the accessibility properties are checked. How it looks and
-feels, the keyboard, the swipe and what a screen reader says are not.
+On the emulator and the simulator a script presses, types, scrolls, pulls to refresh, and opens
+and closes the sheet in every way, in light and dark, with large text and with animations off.
+It is in [`device/`](./device) and runs on every change to the components
+([`device.yml`](./.github/workflows/device.yml)). It fails on a crash, on a touch target under
+44 points, and when the keyboard covers the sheet's field.
 
 ## Install
 

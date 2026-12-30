@@ -2,9 +2,11 @@ import { Children, createContext, isValidElement, useContext, useEffect, useId, 
 import {
   AccessibilityInfo,
   Animated,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   PanResponder,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -108,6 +110,20 @@ function useReduceMotion(): boolean {
   return reduce;
 }
 
+/** Whether the keyboard covers the bottom of the screen. */
+function useKeyboard(): boolean {
+  const [up, setUp] = useState(false);
+  useEffect(() => {
+    // Android has no "will" events.
+    const [show, hide] = Platform.OS === "ios"
+      ? (["keyboardWillShow", "keyboardWillHide"] as const)
+      : (["keyboardDidShow", "keyboardDidHide"] as const);
+    const subscriptions = [Keyboard.addListener(show, () => setUp(true)), Keyboard.addListener(hide, () => setUp(false))];
+    return () => subscriptions.forEach((s) => s.remove());
+  }, []);
+  return up;
+}
+
 function SheetRoot({
   children, open, onOpenChange, size = "auto", dismissOnBackdrop = true, dismissOnSwipe = true, insets,
   accessibilityLabel, style, testID,
@@ -115,6 +131,7 @@ function SheetRoot({
   const { colors, shape } = useTheme();
   const { height } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
+  const keyboard = useKeyboard();
   const titleId = useId();
 
   // Drawn while open, and after that until it has slid out.
@@ -152,14 +169,30 @@ function SheetRoot({
       if (latest.current.reduceMotion) drag.setValue(0);
       else Animated.timing(drag, { toValue: 0, duration: 150, useNativeDriver: true }).start();
     };
+    // A swipe that starts on the close button is taken over from it. React Native then counts
+    // from 0 again, so this is how far the finger was: on a busy phone, all the way.
+    let asked = 0;
+    let before = 0;
     return PanResponder.create({
-      // Only a clear downward move, so a press on the close button stays a press.
-      onMoveShouldSetPanResponder: (_, g) => g.dy > 6 && g.dy > Math.abs(g.dx),
-      onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
+      // At once, not when it moves: Modal takes a touch that nobody took, and then does not ask here.
+      onStartShouldSetPanResponder: () => {
+        asked = 0;
+        return true;
+      },
+      // From the close button only with a clear downward move, so a press on it stays a press.
+      onMoveShouldSetPanResponder: (_, g) => {
+        asked = g.dy;
+        return g.dy > 6 && g.dy > Math.abs(g.dx);
+      },
+      onPanResponderGrant: () => {
+        before = asked;
+      },
+      onPanResponderMove: (_, g) => drag.setValue(Math.max(0, before + g.dy)),
       onPanResponderRelease: (_, g) => {
         // Back to its place either way: `open` decides whether it leaves.
         settle();
-        if (g.dy > 0 && (g.dy > SWIPE.distance || g.vy > SWIPE.speed)) close();
+        const dy = before + g.dy;
+        if (dy > 0 && (dy > SWIPE.distance || g.vy > SWIPE.speed)) close();
       },
       onPanResponderTerminate: settle,
     }).panHandlers;
@@ -217,7 +250,7 @@ function SheetRoot({
               {
                 minHeight: LEAST_HEIGHT[size],
                 maxHeight: size === "full" ? "100%" : "90%",
-                paddingBottom: insets?.bottom ?? 0,
+                paddingBottom: keyboard ? 0 : (insets?.bottom ?? 0),
                 borderTopStartRadius: shape["radius-modal"],
                 borderTopEndRadius: shape["radius-modal"],
                 overflow: "hidden",

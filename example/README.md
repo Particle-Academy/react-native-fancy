@@ -10,4 +10,5 @@ npm ci
 npm start
 ```
 
-It has been bundled for Android. It has not been opened on a phone or in an emulator.
+"Try it" and "A list" follow the phone's light or dark mode. `device/` works this app on an
+Android emulator and an iPhone simulator, in CI. It has not been opened on a real phone.

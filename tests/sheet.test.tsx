@@ -23,24 +23,44 @@ const sheet = (props: Partial<SheetProps> = {}) => (
   </Sheet>
 );
 
-/** The touch bookkeeping PanResponder reads: one finger that went from y=0 to y=`dy` in `ms`. */
-function finger(dy: number, ms: number, active = true) {
-  const touch = {
-    touchActive: active, startPageX: 0, startPageY: 0, startTimeStamp: 1, previousPageX: 0, previousPageY: 0,
-    previousTimeStamp: 1, currentPageX: 0, currentPageY: dy, currentTimeStamp: 1 + ms,
-  };
-  return {
-    nativeEvent: { touches: active ? [{}] : [] },
-    touchHistory: { touchBank: [touch], numberActiveTouches: 1, indexOfSingleActiveTouch: 0, mostRecentTimeStamp: 1 + ms },
-  };
-}
-
-async function drag(testID: string, dy: number, ms: number) {
+/**
+ * One finger from y=0 to y=`dy` in `ms`, in `moves` events, through the steps of React
+ * Native's responder system. On a busy phone the whole way can come in one event.
+ *
+ * Who does not take the touch when it starts does not get it later: React Native's Modal
+ * takes every touch that is left, and a view inside the one that has the touch is not asked
+ * again. Only a view around it is: with `fromChild`, a child has taken the touch.
+ */
+async function drag(testID: string, dy: number, ms: number, moves = 10, fromChild = false) {
   const props = part(testID).props;
+  const touch = {
+    touchActive: true, startPageX: 0, startPageY: 0, startTimeStamp: 1, previousPageX: 0, previousPageY: 0,
+    previousTimeStamp: 1, currentPageX: 0, currentPageY: 0, currentTimeStamp: 1,
+  };
+  const event = (active = true) => ({
+    nativeEvent: { touches: active ? [{}] : [] },
+    touchHistory: { touchBank: [touch], numberActiveTouches: active ? 1 : 0, indexOfSingleActiveTouch: 0, mostRecentTimeStamp: touch.currentTimeStamp },
+  });
   await act(async () => {
-    props.onResponderGrant({ ...finger(0, 0), touchHistory: { ...finger(0, 0).touchHistory, mostRecentTimeStamp: 0 } });
-    props.onResponderMove(finger(dy, ms));
-    props.onResponderRelease(finger(dy, ms, false));
+    props.onStartShouldSetResponderCapture(event());
+    let taken = !fromChild && props.onStartShouldSetResponder(event());
+    if (taken) props.onResponderGrant(event());
+    for (let i = 1; i <= moves; i++) {
+      touch.previousPageY = touch.currentPageY;
+      touch.previousTimeStamp = touch.currentTimeStamp;
+      touch.currentPageY = (dy * i) / moves;
+      touch.currentTimeStamp = 1 + (ms * i) / moves;
+      if (!taken && fromChild) {
+        props.onMoveShouldSetResponderCapture(event());
+        if (props.onMoveShouldSetResponder(event())) {
+          taken = true;
+          props.onResponderGrant(event());
+        }
+      }
+      if (taken) props.onResponderMove(event());
+    }
+    touch.touchActive = false;
+    if (taken) props.onResponderRelease(event(false));
   });
 }
 
@@ -61,6 +81,9 @@ describe("every way to close asks through onOpenChange(false) and nothing else",
     ["the iOS escape gesture", () => fireEvent(part("s"), "accessibilityEscape")],
     ["a long swipe on the handle", () => drag("s-handle", 200, 400)],
     ["a short fast swipe on the header", () => drag("s-header", 40, 20)],
+    ["a swipe the phone reports in one event", () => drag("s-header", 200, 300, 1)],
+    ["a swipe that starts on the close button", () => drag("s-header", 130, 300, 10, true)],
+    ["the same, reported in one event", () => drag("s-header", 130, 300, 1, true)],
   ];
   test.each(ways)("%s", async (_name, close) => {
     await renderIn("light", sheet());
@@ -75,6 +98,7 @@ test("a small slow swipe, or one upwards, does not close", async () => {
   await renderIn("light", sheet());
   await drag("s-handle", 30, 600);
   await drag("s-handle", -300, 100);
+  await drag("s-header", 4, 1, 1, true);
   expect(onOpenChange).not.toHaveBeenCalled();
 });
 
@@ -182,6 +206,11 @@ test("the close button is 44x44, its word can be replaced, and it can be left ou
 
 test("safe areas you pass keep the content clear of the phone's edges", async () => {
   await renderIn("light", sheet({ insets: { top: 50, bottom: 34 } }));
+  expect(styleOf(part("s")).paddingBottom).toBe(34);
+  // The keyboard covers that edge, so above it the space would be a gap.
+  await act(async () => { DeviceEventEmitter.emit("keyboardWillShow", { endCoordinates: { screenY: 500, height: 300 } }); });
+  expect(styleOf(part("s")).paddingBottom).toBe(0);
+  await act(async () => { DeviceEventEmitter.emit("keyboardWillHide", null); });
   expect(styleOf(part("s")).paddingBottom).toBe(34);
   expect(styleOf(part("s-frame").children[0] as never).paddingTop).toBe(50);
 });

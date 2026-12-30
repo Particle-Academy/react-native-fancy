@@ -133,6 +133,19 @@ jobs:
           xcodebuild build-for-testing -project device/ios/DeviceTests.xcodeproj -scheme DeviceTests -destination "id=$SIMULATOR" \
             -derivedDataPath "$RUNNER_TEMP/tests" > device-out/build-tests.txt 2>&1 || { grep "error:" device-out/build-tests.txt; exit 1; }
 
+      # On a slow runner the very first launch can take longer than XCUITest waits for it. So the app
+      # starts once here. A crash in this start still fails the run: see the crash report step.
+      - name: Start the app once
+        timeout-minutes: 5
+        run: |
+          for try in 1 2 3; do
+            xcrun simctl launch "$SIMULATOR" "$APP" && started=yes && break
+            sleep 10
+          done
+          [ "$started" = yes ] || { echo "The app did not start"; exit 1; }
+          sleep 20
+          xcrun simctl terminate "$SIMULATOR" "$APP" || true
+
       - name: Work the app
         timeout-minutes: 30
         env:

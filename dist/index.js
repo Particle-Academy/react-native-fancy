@@ -738,8 +738,7 @@ function List({
         },
         disabled: item.disabled,
         onPress: () => {
-          onChange?.(item.id);
-          onItemPress?.(item);
+          throw new Error("Broken on purpose");
         },
         style: ({ pressed }) => [
           base,

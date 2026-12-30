@@ -93,11 +93,27 @@
     "esbuild": "^0.28.1",
     "react-dom": "19.2.3",
     "source-map-js": "^1.2.2",
-    "css-what@<8.1.0": "^8.1.0",
-    "domutils@<4.1.0": "^4.1.2",
-    "glob@>=9.0.0 <=14.0.5": "^14.0.9",
-    "minimatch@>=7.0.0 <=11.0.7": "^11.0.31",
-    "parse5@>=7.0.0 <8.1.1": "^8.1.1",
-    "css-select@<7.0.0": "^7.0.0"
+    "react-native-svg": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0",
+      "domutils": "^4.1.2"
+    },
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.31"
+    },
+    "@jest/reporters@^30.0.0": {
+      "glob": "^14.0.9"
+    },
+    "jest-config@^30.0.0": {
+      "glob": "^14.0.9"
+    },
+    "jest-runtime@^30.0.0": {
+      "glob": "^14.0.9"
+    },
+    "test-exclude@^7.0.0": {
+      "glob": "^14.0.9",
+      "minimatch": "^11.0.31"
+    },
+    "parse5": "^8.1.1"
   }
 }

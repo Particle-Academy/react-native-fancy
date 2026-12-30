@@ -77,9 +77,10 @@ root of the copy, then run the same commands. CI does this in its `expo-57` job.
 The root, Expo 57 and private example manifests override inherited versions of
 `css-select`, `css-what`, `domutils`, `glob`, `minimatch` and `parse5` to address
 published advisories. The selector, parser and DOM helpers must be compatible as
-a group. Version-qualified overrides leave unaffected older glob and minimatch
-branches alone. The fixed selector stack is ESM, so Jest transforms those real
-modules through Expo's Babel pipeline. The SVG CSS adapter test checks this path;
+a group. Parent-scoped overrides leave unaffected older glob and minimatch
+branches alone without depending on npm's handling of a replaced child's version
+selector. The fixed selector stack is ESM, so Jest transforms those real modules
+through Expo's Babel pipeline. The SVG CSS adapter test checks this path;
 it does not replace the dependencies with mocks.
 
 `npm test` runs `scripts/check-dev-dependencies.mjs` afterward. It checks the

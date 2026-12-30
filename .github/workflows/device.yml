@@ -138,6 +138,12 @@ jobs:
         env:
           TEST_RUNNER_SHOTS: ${{ github.workspace }}/device-out
         run: |
+          # Switches the simulator between light and dark when a test asks for it.
+          (cd device-out && while sleep 0.5; do
+            if [ -f want-mode ] && ! cmp -s want-mode has-mode; then
+              xcrun simctl ui "$SIMULATOR" appearance "$(cat want-mode)" && cp want-mode has-mode
+            fi
+          done) &
           xcodebuild test-without-building -project device/ios/DeviceTests.xcodeproj -scheme DeviceTests -destination "id=$SIMULATOR" \
             -derivedDataPath "$RUNNER_TEMP/tests" -skip-testing:DeviceTests/DeviceTests/testReduceMotion > device-out/tests.txt 2>&1 && code=0 || code=$?
           grep -E "error:|Test Case.*(passed|failed)|Executed|TEST|PROBE" device-out/tests.txt

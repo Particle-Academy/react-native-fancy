@@ -7,15 +7,23 @@ final class DeviceTests: XCTestCase {
 
   override func setUp() {
     continueAfterFailure = false
-    XCUIDevice.shared.appearance = .light
   }
 
   override func tearDown() {
     if let run = testRun, run.totalFailureCount > 0 { shot("failed-\(name.filter { $0.isLetter || $0.isNumber })") }
-    XCUIDevice.shared.appearance = .light
   }
 
   // MARK: helpers
+
+  /// Asks the workflow to switch the simulator with `simctl`: `XCUIDevice.appearance` changed
+  /// nothing on the runners.
+  func phone(_ mode: String) {
+    let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["SHOTS"]!)
+    XCTAssertNoThrow(try mode.write(to: folder.appendingPathComponent("want-mode"), atomically: true, encoding: .utf8))
+    until("the simulator in \(mode)") {
+      (try? String(contentsOf: folder.appendingPathComponent("has-mode"), encoding: .utf8)) == mode
+    }
+  }
 
   func shot(_ name: String) {
     guard let folder = ProcessInfo.processInfo.environment["SHOTS"] else { return }
@@ -106,6 +114,23 @@ final class DeviceTests: XCTestCase {
     start()
     shot("try-light")
     XCTAssertEqual(app.state, .runningForeground)
+  }
+
+  func test00Probe() {
+    start()
+    for round in 1...3 {
+      for id in ["probe-free", "name"] {
+        see(id).tap()
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 15)
+        Thread.sleep(forTimeInterval: 1)
+        see(id).typeText("Ada Lovelace")
+        Thread.sleep(forTimeInterval: 2)
+        print("PROBE \(round) \(id) at once: \(part(id).value as? String ?? "nil")")
+        for c in "xyz" { see(id).typeText(String(c)); Thread.sleep(forTimeInterval: 0.3) }
+        Thread.sleep(forTimeInterval: 1)
+        print("PROBE \(round) \(id) one by one: \(part(id).value as? String ?? "nil")")
+      }
+    }
   }
 
   func test02Button() {
@@ -224,17 +249,8 @@ final class DeviceTests: XCTestCase {
   func test10DarkModeFollowsThePhone() {
     start()
     says("mode", "light mode")
-    XCUIDevice.shared.appearance = .dark
-    Thread.sleep(forTimeInterval: 2)
-    print("PROBE appearance \(XCUIDevice.shared.appearance.rawValue), page says \(see("mode").label)")
-    XCUIDevice.shared.press(.home)
-    Thread.sleep(forTimeInterval: 2)
-    shot("probe-home")
-    app.activate()
-    Thread.sleep(forTimeInterval: 2)
-    print("PROBE after coming back: \(see("mode").label)")
-    start()
-    print("PROBE after a new start: \(see("mode").label)")
+    phone("dark")
+    defer { phone("light") }
     says("mode", "dark mode")
     Thread.sleep(forTimeInterval: 0.5)
     shot("try-dark")

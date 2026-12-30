@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 60
     env:
       SYSTEM_IMAGE: system-images;android-36;google_apis;x86_64
+      # Without it avdmanager and the emulator look in different folders on this image.
+      ANDROID_AVD_HOME: /tmp/avd
     steps:
       - uses: actions/checkout@v7
 
@@ -59,8 +61,10 @@ jobs:
           PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager emulator platform-tools "$SYSTEM_IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd --name test --package "$SYSTEM_IMAGE" --device pixel_6
           mkdir -p device-out
+          emulator -list-avds | grep -qx test
           nohup emulator -avd test -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect \
             -camera-back none -camera-front none -memory 4096 -partition-size 4096 > device-out/emulator.txt 2>&1 &
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'

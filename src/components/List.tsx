@@ -119,7 +119,6 @@ export function List<T extends ListItem = ListItem>({
           }}
           disabled={item.disabled}
           onPress={() => {
-            throw new Error("Broken on purpose");
             onChange?.(item.id);
             onItemPress?.(item);
           }}

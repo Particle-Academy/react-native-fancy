@@ -243,6 +243,10 @@ jobs:
       - name: Build
         run: npm run build
 
+      # The lab certifies the committed dist/. Publish that build or nothing.
+      - name: The build is the committed one
+        run: git diff --exit-code --stat -- dist
+
       # Trusted Publishing (OIDC) — no tokens. Requires npm 11.5.1+ (the runner
       # ships npm 10.x), so fetch a fresh npm via npx. The repo's Trusted
       # Publisher (npmjs.com → package → Access) authorizes this workflow.

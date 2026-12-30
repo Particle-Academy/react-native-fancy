@@ -36,8 +36,8 @@ First release. Tested in Node only (Expo 58 and Expo 57), and bundled for Androi
 
 Before the release, found by running the example app on an Android emulator and an iPhone simulator:
 
-- `Sheet`: a swipe down could be ignored. The part of it before React Native recognised the swipe
-  was not counted, and on a busy phone that can be all of it.
+- `Sheet`: a swipe down on the handle or the header did nothing on a phone. React Native's `Modal`
+  took the touch first.
 - `Sheet`: `insets.bottom` no longer leaves a gap between the sheet and the keyboard.
 - `Input` and `Textarea`: the part that takes a touch was 42 high at the sizes `xs`, `sm` and
   `md`. It is 44 now, and the box around it 46.

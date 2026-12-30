@@ -856,12 +856,21 @@ function SheetRoot({
       if (latest.current.reduceMotion) drag.setValue(0);
       else Animated.timing(drag, { toValue: 0, duration: 150, useNativeDriver: true }).start();
     };
+    let asked = 0;
     let before = 0;
     return PanResponder.create({
-      // Only a clear downward move, so a press on the close button stays a press.
+      // At once, not when it moves: Modal takes a touch that nobody took, and then does not ask here.
+      onStartShouldSetPanResponder: () => {
+        asked = 0;
+        return true;
+      },
+      // From the close button only with a clear downward move, so a press on it stays a press.
       onMoveShouldSetPanResponder: (_, g) => {
-        before = g.dy;
+        asked = g.dy;
         return g.dy > 6 && g.dy > Math.abs(g.dx);
+      },
+      onPanResponderGrant: () => {
+        before = asked;
       },
       onPanResponderMove: (_, g) => drag.setValue(Math.max(0, before + g.dy)),
       onPanResponderRelease: (_, g) => {

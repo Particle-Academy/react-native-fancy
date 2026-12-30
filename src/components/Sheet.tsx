@@ -169,14 +169,23 @@ function SheetRoot({
       if (latest.current.reduceMotion) drag.setValue(0);
       else Animated.timing(drag, { toValue: 0, duration: 150, useNativeDriver: true }).start();
     };
-    // How far the finger was when the swipe was recognised. From there React Native counts
-    // from 0 again, and on a busy phone that first event can be the whole swipe.
+    // A swipe that starts on the close button is taken over from it. React Native then counts
+    // from 0 again, so this is how far the finger was: on a busy phone, all the way.
+    let asked = 0;
     let before = 0;
     return PanResponder.create({
-      // Only a clear downward move, so a press on the close button stays a press.
+      // At once, not when it moves: Modal takes a touch that nobody took, and then does not ask here.
+      onStartShouldSetPanResponder: () => {
+        asked = 0;
+        return true;
+      },
+      // From the close button only with a clear downward move, so a press on it stays a press.
       onMoveShouldSetPanResponder: (_, g) => {
-        before = g.dy;
+        asked = g.dy;
         return g.dy > 6 && g.dy > Math.abs(g.dx);
+      },
+      onPanResponderGrant: () => {
+        before = asked;
       },
       onPanResponderMove: (_, g) => drag.setValue(Math.max(0, before + g.dy)),
       onPanResponderRelease: (_, g) => {

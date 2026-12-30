@@ -4,9 +4,11 @@ How an agent installs and uses this package in a React Native or Expo app. What 
 is, is in [README.md](./README.md). Notes for working ON this repo's code are in
 [CONTRIBUTING.md](https://github.com/Particle-Academy/react-native-fancy/blob/main/CONTRIBUTING.md).
 
-**What has run where:** unit tests in Node, and Expo's JavaScript bundle for Android, both on
-Expo 58 and Expo 57. It has **not** run on a phone, in an emulator or on iOS. Do not tell a
-user that it has; check on their device.
+**What has run where:** unit tests in Node and Expo's JavaScript bundle for Android, both on
+Expo 58 and Expo 57. The example app, built for release on Expo 58, on an Android 16 (API 36)
+emulator and on an iPhone 17 simulator with iOS 26.5. It has **not** run on a real phone, on a
+tablet or in landscape, and nobody has used it with TalkBack or VoiceOver. Do not tell a user
+that it has; check on their device.
 
 ## Install
 

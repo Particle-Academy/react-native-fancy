@@ -72,6 +72,25 @@ root of the copy, then run the same commands. CI does this in its `expo-57` job.
   otherwise pick a version that needs a newer React than Expo's. Keep it equal to `react`.
 - When you change dependencies, change `compat/expo-57/package.json` too. A test compares them.
 
+## Device tests
+
+`.github/workflows/device.yml` packs this package, installs it in a copy of the example app
+(`scripts/consumer-app.mjs`), builds that for release and works it. Screenshots and logs are the
+run's artifacts `android` and `ios`. Look at them when you change how something looks: a check
+only finds what it was written for.
+
+- `device/android.mjs` uses adb alone, so it also runs against an emulator of your own:
+  `node device/android.mjs <app.apk> <folder>`. It switches that emulator's dark mode, text size
+  and animations, and puts them back.
+- `device/ios/` is a UI test project of its own that starts the app by its bundle identifier.
+  Type with its `type()` helper, and switch light and dark with `phone()`: on the runners a word
+  in one `typeText` lost letters, and `XCUIDevice.appearance` changed nothing.
+- They find parts by `testID`. The screens "Try it" and "A list" in `example/App.tsx` are theirs.
+- No Maestro, Detox or Appium: they would be third-party code.
+- **React Native's `Modal` takes every touch that no view inside it takes when it starts, and then
+  does not ask those views again.** A gesture inside a sheet must claim its touch at the start.
+  Jest cannot see this; `tests/sheet.test.tsx` imitates it.
+
 ## Development dependency overrides
 
 The root, Expo 57 and private example manifests override inherited versions of

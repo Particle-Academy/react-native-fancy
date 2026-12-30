@@ -77,6 +77,17 @@ final class DeviceTests: XCTestCase {
     says("presses", "Pressed \(before + 1) times", line)
   }
 
+  /// Letter by letter: from a whole word in one `typeText` the runners kept only the first
+  /// letter, in a plain `TextInput` too.
+  func type(_ text: String, _ id: String, _ line: UInt = #line) {
+    var expected = part(id).value as? String ?? ""
+    for letter in text {
+      expected.append(letter)
+      see(id, line).typeText(String(letter))
+      until("\(expected) in \(id)", line) { self.part(id).value as? String == expected }
+    }
+  }
+
   func drag(from element: XCUIElement, by points: CGFloat) {
     let start = element.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
     start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: points)))
@@ -116,23 +127,6 @@ final class DeviceTests: XCTestCase {
     XCTAssertEqual(app.state, .runningForeground)
   }
 
-  func test00Probe() {
-    start()
-    for round in 1...3 {
-      for id in ["probe-free", "name"] {
-        see(id).tap()
-        _ = app.keyboards.firstMatch.waitForExistence(timeout: 15)
-        Thread.sleep(forTimeInterval: 1)
-        see(id).typeText("Ada Lovelace")
-        Thread.sleep(forTimeInterval: 2)
-        print("PROBE \(round) \(id) at once: \(part(id).value as? String ?? "nil")")
-        for c in "xyz" { see(id).typeText(String(c)); Thread.sleep(forTimeInterval: 0.3) }
-        Thread.sleep(forTimeInterval: 1)
-        print("PROBE \(round) \(id) one by one: \(part(id).value as? String ?? "nil")")
-      }
-    }
-  }
-
   func test02Button() {
     start()
     see("press").tap()
@@ -163,9 +157,8 @@ final class DeviceTests: XCTestCase {
     see("name").tap()
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 15), "No keyboard")
     Thread.sleep(forTimeInterval: 0.8)
-    see("name").typeText("Ada")
-    until("Ada in the Input") { self.part("name").value as? String == "Ada" }
-    see("name").typeText("7")
+    type("Ada", "name")
+    type("7", "name")
     see("name-error")
     XCTAssertTrue(see("name").label.contains("invalid"))
     shot("input-error")
@@ -173,8 +166,7 @@ final class DeviceTests: XCTestCase {
     until("no error") { !self.part("name-error").exists }
     let empty = see("note").frame.height
     see("note").tap()
-    see("note").typeText("one\ntwo\nthree\nfour\nfive")
-    until("five lines") { self.part("note").value as? String == "one\ntwo\nthree\nfour\nfive" }
+    type("one\ntwo\n3\n4\n5", "note")
     XCTAssertGreaterThan(see("note").frame.height, empty)
     shot("textarea")
   }
@@ -231,8 +223,7 @@ final class DeviceTests: XCTestCase {
     let keyboard = app.keyboards.firstMatch
     XCTAssertTrue(keyboard.waitForExistence(timeout: 15), "No keyboard")
     Thread.sleep(forTimeInterval: 0.8)
-    see("sheet-field").typeText("Oslo")
-    until("Oslo in the field") { self.part("sheet-field").value as? String == "Oslo" }
+    type("Oslo", "sheet-field")
     shot("sheet-keyboard")
     XCTAssertLessThanOrEqual(see("sheet-field").frame.maxY, keyboard.frame.minY)
     XCTAssertLessThanOrEqual(see("sheet-done").frame.maxY, keyboard.frame.minY)

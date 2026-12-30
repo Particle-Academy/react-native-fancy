@@ -18,8 +18,9 @@ version number is not a stability promise until 1.0; read the entry.
 
 ## [0.1.0] - 2026-12-30
 
-First release. Tested in Node only (Expo 58 and Expo 57), and bundled for Android by Expo.
-**Not run on a phone, in an emulator or on iOS.**
+First release. Tested in Node and bundled for Android on Expo 58 and Expo 57, and worked by a
+script on an Android 16 emulator and an iPhone 17 simulator (iOS 26.5) on Expo 58.
+**Not run on a real phone, and not used with TalkBack or VoiceOver.**
 
 ### Added
 

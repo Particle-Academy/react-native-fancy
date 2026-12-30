@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Platform, ScrollView, StatusBar, TextInput, View } from "react-native";
+import { Platform, ScrollView, StatusBar, View } from "react-native";
 import Bell from "lucide-react-native/icons/bell";
 import Check from "lucide-react-native/icons/check";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
@@ -171,7 +171,6 @@ function Try() {
         contentContainerStyle={{ padding: 16, paddingBottom: 16 + INSETS.bottom, gap: 16 }}
       >
         <Text testID="mode" color="muted">{`The phone is in ${mode} mode`}</Text>
-        <TextInput testID="probe-free" autoCorrect={false} style={{ borderWidth: 1, height: 30 }} />
         <Text testID="presses" size="lg" weight="semibold">{`Pressed ${presses} times`}</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           <Button testID="press" color="info" onPress={() => setPresses((n) => n + 1)}>Press me</Button>

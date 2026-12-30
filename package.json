@@ -1,0 +1,96 @@
+{
+  "name": "@particle-academy/react-native-fancy",
+  "version": "0.1.0",
+  "description": "Fancy's basic components for React Native and Expo: Text, Button, Input, Textarea, List, Card, Sheet and Icon, with react-fancy's names and theme tokens in light and dark.",
+  "keywords": [
+    "react-native",
+    "expo",
+    "components",
+    "ui",
+    "ios",
+    "android",
+    "human-plus",
+    "fancy",
+    "particle-academy"
+  ],
+  "homepage": "https://github.com/Particle-Academy/react-native-fancy#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Particle-Academy/react-native-fancy.git"
+  },
+  "bugs": "https://github.com/Particle-Academy/react-native-fancy/issues",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "AGENTS.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "theme": "node scripts/build-theme.mjs",
+    "pretest": "tsup",
+    "test": "jest",
+    "lint": "tsc",
+    "sabotage": "node tests/sabotage.mjs",
+    "bundle-check": "node scripts/bundle-check.mjs",
+    "prepublishOnly": "tsup"
+  },
+  "peerDependencies": {
+    "lucide-react-native": ">=1.96.0 <2.0.0",
+    "react": "^19.2.0",
+    "react-native": ">=0.86.0 <1.0.0",
+    "react-native-svg": ">=15.15.0 <16.0.0"
+  },
+  "peerDependenciesMeta": {
+    "lucide-react-native": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@particle-academy/react-fancy": "^6.39.0",
+    "@testing-library/react-native": "^14.2.0",
+    "@types/jest": "^30.0.0",
+    "@types/react": "~19.2.18",
+    "expo": "~58.1.5",
+    "jest": "^30.0.0",
+    "jest-expo": "~58.0.18",
+    "lucide-react-native": "^1.96.0",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-svg": "15.16.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.8.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "overrides": {
+    "esbuild": "^0.28.1",
+    "react-dom": "19.3.0",
+    "source-map-js": "^1.2.2"
+  }
+}

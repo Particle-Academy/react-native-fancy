@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "react-native-fancy example",
+    "slug": "react-native-fancy-example",
+    "version": "0.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic"
+  }
+}

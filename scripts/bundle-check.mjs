@@ -5,49 +5,17 @@
 // Packs this package, installs the tarball into a copy of the example app without the
 // example's Metro settings, and lets Expo bundle it for Android. That is JavaScript
 // only: nothing native is built and nothing runs on a phone.
-import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve, win32 } from "node:path";
-import { fileURLToPath } from "node:url";
+import { makeApp, run } from "./consumer-app.mjs";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
 const [folder, ...flags] = process.argv.slice(2);
 if (!folder) {
   console.error("Usage: node scripts/bundle-check.mjs <empty folder> [--expo-57]");
   process.exit(2);
 }
 const app = resolve(folder);
-mkdirSync(app, { recursive: true });
-if (readdirSync(app).length > 0) {
-  console.error(`${app} is not empty.`);
-  process.exit(2);
-}
-
-function run(command, cwd) {
-  console.log(`> ${command}`);
-  const env = { ...process.env, CI: "1", EXPO_NO_TELEMETRY: "1" };
-  const r = spawnSync(command, { cwd, shell: true, encoding: "utf8", env, maxBuffer: 1 << 26 });
-  if (r.status !== 0) {
-    console.error(r.stdout, r.stderr);
-    process.exit(1);
-  }
-  return r.stdout;
-}
-
-const [packed] = Object.values(JSON.parse(run(`npm pack --json --ignore-scripts --pack-destination "${app}"`, root)));
-const inTarball = packed.files.map((f) => f.path);
-console.log(`${packed.filename}: ${packed.size} bytes packed, ${packed.unpackedSize} unpacked, ${inTarball.length} files`);
-
-for (const file of ["App.tsx", "index.ts", "app.json"]) cpSync(join(root, "example", file), join(app, file));
-const manifest = JSON.parse(readFileSync(join(root, "example/package.json"), "utf8"));
-if (flags.includes("--expo-57")) {
-  const { devDependencies } = JSON.parse(readFileSync(join(root, "compat/expo-57/package.json"), "utf8"));
-  for (const name of Object.keys(manifest.dependencies)) manifest.dependencies[name] = devDependencies[name];
-}
-manifest.dependencies["@particle-academy/react-native-fancy"] = `file:./${packed.filename}`;
-writeFileSync(join(app, "package.json"), JSON.stringify(manifest, null, 2));
-
-run("npm install --no-audit --no-fund", app);
+const inTarball = makeApp(app, { expo57: flags.includes("--expo-57") });
 run("npx expo export --platform android --source-maps --max-workers 2 --output-dir out", app);
 
 const files = readdirSync(join(app, "out"), { recursive: true }).map(String);

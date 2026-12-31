@@ -10,6 +10,13 @@ version number is not a stability promise until 1.0; read the entry.
 
 ### Security
 
+- Update inherited glob in Jest and coverage tools to a fixed release.
+  Expo tools and the older Expo 57 compatibility install keep their existing
+  dependency versions. Published runtime dependencies are unchanged.
+  **Consumer action:** none; contributors should run `npm ci` after updating.
+
+### Security
+
 - Update the development and example lockfiles for inherited CSS selector, glob,
   path matcher and HTML parser advisories. Development-only overrides keep the
   fixed versions together; they do not change this package's peers or an app's

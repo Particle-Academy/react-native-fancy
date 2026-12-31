@@ -102,16 +102,16 @@
       "minimatch": "^11.0.31"
     },
     "@jest/reporters@^30.0.0": {
-      "glob": "^14.0.9"
+      "glob": "^15.0.14"
     },
     "jest-config@^30.0.0": {
-      "glob": "^14.0.9"
+      "glob": "^15.0.14"
     },
     "jest-runtime@^30.0.0": {
-      "glob": "^14.0.9"
+      "glob": "^15.0.14"
     },
     "test-exclude@^7.0.0": {
-      "glob": "^14.0.9",
+      "glob": "^15.0.14",
       "minimatch": "^11.0.31"
     },
     "parse5": "^8.1.1"
